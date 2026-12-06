@@ -1,0 +1,506 @@
+{
+  "name": "Automated student attendance system",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "12WaZqTCpZ-A3fTbN9zjhpCRab7E2jTA3NsurjvajTWA",
+          "mode": "list",
+          "cachedResultName": "Attendance form (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WaZqTCpZ-A3fTbN9zjhpCRab7E2jTA3NsurjvajTWA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1364627921,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WaZqTCpZ-A3fTbN9zjhpCRab7E2jTA3NsurjvajTWA/edit#gid=1364627921"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -672,
+        -32
+      ],
+      "id": "43fae4f6-e0c2-4d53-93c1-4cef75568cf5",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "Hh09d8L0XiCw8QN2",
+          "name": "Google Sheets Trigger account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": []
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -464,
+        -32
+      ],
+      "id": "e19bd859-eedb-402e-9d3a-58f927671f73",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Student Attendance Assistant.\n\nRead and analyze the student attendance details provided below.\n\nStudent Details:\n\nStudent Name: {{ $json['Student name'] }}\nStudent ID: {{ $json['Student ID'] }}\nClass: {{ $json['Class'] }}\nStudent Email: {{ $json['Email'] }}\nAttendance Status: {{ $json['Attendance status'] }}\nDate: {{ $json['Date'] }}\nTimestamp: {{ $json['Timestamp'] }}\n\nYour Tasks:\n\n1. Read all the student details carefully.\n2. Check the attendance status.\n3. If the attendance status is PRESENT, generate a Present Attendance Notification.\n4. If the attendance status is ABSENT, generate an Absent Attendance Notification.\n5. Include the student's name, ID, email, class, attendance status, and date in your response.\n6. Do not change or assume any student information.\n7. Use clear and professional language.\n\nExpected Output:\n\nStudent Attendance Report\n\nStudent Name:\nStudent ID:\nStudent Email:\nClass:\nAttendance Status:\nDate:\n\nAttendance Message:\n\nIf PRESENT: The student has been successfully marked as PRESENT.\n\nIf ABSENT: The student has been marked as ABSENT. Please take the necessary action.\n\nGenerate only the relevant attendance report based on the submitted attendance status.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -256,
+        -32
+      ],
+      "id": "9f6f9dfb-eafc-4cfd-b4da-183bcbbcd119",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -192,
+        176
+      ],
+      "id": "e6085bcb-735d-4231-895e-b0efa0b72f33",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d0b9c537-daa8-4fb0-b389-da2725eb3db4",
+              "leftValue": "={{ $('Edit Fields').item.json['Attendance status'] }}",
+              "rightValue": "Present",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        64,
+        -32
+      ],
+      "id": "6859a7a2-1794-46c3-98c1-c635cf14d0aa",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "12WaZqTCpZ-A3fTbN9zjhpCRab7E2jTA3NsurjvajTWA",
+          "mode": "list",
+          "cachedResultName": "Attendance form (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WaZqTCpZ-A3fTbN9zjhpCRab7E2jTA3NsurjvajTWA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1364627921,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WaZqTCpZ-A3fTbN9zjhpCRab7E2jTA3NsurjvajTWA/edit#gid=1364627921"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $('Edit Fields').item.json.Timestamp }}",
+            "Student name": "={{ $('Edit Fields').item.json['Student name'] }}",
+            "Student id": "={{ $('Edit Fields').item.json['Student id'] }}",
+            "Class": "={{ $('Edit Fields').item.json.Class }}",
+            "Attendance status": "={{ $('Edit Fields').item.json['Attendance status'] }}",
+            "Email": "={{ $('Edit Fields').item.json.Email }}",
+            "Date": "={{ $('Edit Fields').item.json.Date }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Student name",
+              "displayName": "Student name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Student id",
+              "displayName": "Student id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Class",
+              "displayName": "Class",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Attendance status",
+              "displayName": "Attendance status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        288,
+        -96
+      ],
+      "id": "688ee49b-42b5-48f7-a2fd-a0f7264b5cbb",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5MfD2lQguvLRCvG6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "12WaZqTCpZ-A3fTbN9zjhpCRab7E2jTA3NsurjvajTWA",
+          "mode": "list",
+          "cachedResultName": "Attendance form (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WaZqTCpZ-A3fTbN9zjhpCRab7E2jTA3NsurjvajTWA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1364627921,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WaZqTCpZ-A3fTbN9zjhpCRab7E2jTA3NsurjvajTWA/edit#gid=1364627921"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $('Edit Fields').item.json.Timestamp }}",
+            "Student name": "={{ $('Edit Fields').item.json['Student name'] }}",
+            "Student id": "={{ $('Edit Fields').item.json['Student id'] }}",
+            "Class": "={{ $('Edit Fields').item.json.Class }}",
+            "Attendance status": "={{ $('Edit Fields').item.json['Attendance status'] }}",
+            "Email": "={{ $('Edit Fields').item.json.Email }}",
+            "Date": "={{ $('Edit Fields').item.json.Date }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Student name",
+              "displayName": "Student name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Student id",
+              "displayName": "Student id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Class",
+              "displayName": "Class",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Attendance status",
+              "displayName": "Attendance status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        320,
+        80
+      ],
+      "id": "e11c48c8-a131-45ea-9696-b826ac073468",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5MfD2lQguvLRCvG6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields').item.json.Email }}",
+        "subject": "Student attendance",
+        "message": "=<h2>Student Attendance Notification</h2>Hello,  We are pleased to inform you that the following student has been marked PRESENT.  Student Details:  Student Name: {{ $('Edit Fields').item.json['Student name'] }}  Student ID: {{ $('Edit Fields').item.json['Student id'] }}  Student Email: {{ $('Edit Fields').item.json['Email'] }}  Class: {{ $('Edit Fields').item.json['Class'] }}  Attendance Status: PRESENT  Date: {{ $('Edit Fields').item.json['Date'] }}  Timestamp: {{ $('Edit Fields').item.json['Timestamp'] }}  Your attendance has been successfully recorded.  Thank you.  Regards, Student Attendance Management System",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        -96
+      ],
+      "id": "afb56526-4bad-4b2c-b140-47a87e306110",
+      "name": "Send a message",
+      "webhookId": "707d6ed0-5072-4c01-be37-6c4faf2cd99f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KNRLN6m6NJ08eSP9",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields').item.json.Email }}",
+        "subject": "Student attendance",
+        "message": "=<h2>Student Attendance Alert</h2>Hello,  This is to inform you that the following student has been marked ABSENT.  Student Details:  Student Name: {{ $('Edit Fields').item.json['Student name'] }}  Student ID: {{ $('Edit Fields').item.json['Student id'] }}  Student Email: {{ $('Edit Fields').item.json['Email'] }}  Class: {{ $('Edit Fields').item.json['Class'] }}  Attendance Status: ABSENT  Date: {{ $('Edit Fields').item.json['Date'] }}  Timestamp: {{ $('Edit Fields').item.json['Timestamp'] }}  Please take the necessary action regarding this absence.  Thank you.  Regards, Student Attendance Management System",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        80
+      ],
+      "id": "c6dc06c0-9297-4dcb-911c-7fb85b67fe1a",
+      "name": "Send a message1",
+      "webhookId": "bbadc61e-c165-495e-84c5-932ccb63a357",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KNRLN6m6NJ08eSP9",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "994b2567-875b-4f12-8b29-d2da069d85ad",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "19bb0e95fa628f63abe8d3ceffb8fde8e3e6f1e3a3f76d13086487c91322d466"
+  },
+  "nodeGroups": [],
+  "id": "zSxhwd8wCprOJ6pJ",
+  "tags": []
+}
